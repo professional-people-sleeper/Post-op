@@ -1,10 +1,17 @@
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#183B56">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Post-op Admin">
   <title>Post op Analytics - Admin</title>
+  <link rel="manifest" href="./manifest-admin.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
   <style>
     * {
       box-sizing: border-box;
@@ -13,24 +20,98 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
+      height: 100vh;
+      height: 100dvh;
       overflow: hidden;
+      background-color: #183B56;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
-    iframe {
+    .loading-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, #102A3E 0%, #183B56 60%, #1E5470 100%);
+      color: #FFFFFF;
+      z-index: 10;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .loading-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .loading-logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+    }
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(255, 255, 255, 0.28);
+      border-top-color: #7CE0DA;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      margin-bottom: 10px;
+    }
+    .loading-text {
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0.94;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .gas-frame {
+      position: fixed;
+      inset: 0;
       width: 100%;
-      height: 100%;
-      border: none;
+      height: 100vh;
+      height: 100dvh;
+      border: 0;
       display: block;
+      background: transparent;
     }
   </style>
 </head>
 <body>
+  <div id="loadingScreen" class="loading-screen" aria-live="polite">
+    <img src="./icon-192.png" alt="Post-op Admin" class="loading-logo">
+    <div class="spinner"></div>
+    <div class="loading-text">กำลังเปิดหน้า Post-op Admin…</div>
+  </div>
 
   <iframe
+    id="gasFrame"
+    class="gas-frame"
     src="https://script.google.com/macros/s/AKfycbzXEZ13_KGaj1X9MJ80CxBm95JAynzMmbnL_YCWE2BZdZnzXUfzkhimxq_dEZK0cmJHmA/exec?page=admin"
+    allow="clipboard-write"
     allowfullscreen>
   </iframe>
 
+  <script>
+    (function() {
+      var frame = document.getElementById('gasFrame');
+      var loader = document.getElementById('loadingScreen');
+      function hideLoader() {
+        if (loader) loader.classList.add('hidden');
+      }
+      if (frame) {
+        frame.addEventListener('load', hideLoader);
+      }
+      setTimeout(hideLoader, 8000);
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('./sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
-
